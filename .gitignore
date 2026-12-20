@@ -1,0 +1,25 @@
+# Build artifacts
+*.exe
+*.dll
+*.ini
+*.res
+.zig-cache/
+zig-out/
+
+# Local backups
+_backup_2026-12-20/
+_backup_webview2_2026-12-20/
+
+# Internal planning / design docs (kept locally)
+PLAN.md
+BRAND.md
+DESIGN.md
+STATUS.md
+UI_WALKTHROUGH.md
+design/
+
+# Archived WebView2 prototype files
+ui/
+third_party/
+src/webview_host.h
+src/webview_host.cpp

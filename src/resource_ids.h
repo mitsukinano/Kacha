@@ -1,0 +1,24 @@
+#pragma once
+
+#ifndef CREATEPROCESS_MANIFEST_RESOURCE_ID
+#define CREATEPROCESS_MANIFEST_RESOURCE_ID 1
+#endif
+
+#define IDR_APP_MANIFEST       1
+#define IDI_KACHA_ICON         101
+#define IDR_GITHUB_PFP         201
+#define IDR_DEFAULT_SHUTTER    202
+
+#define IDM_OPEN_QUICK_PANEL   40001
+#define IDM_OPEN_GALLERY       40002
+#define IDM_CAPTURE_WINDOW     40003
+#define IDM_CAPTURE_MONITOR    40004
+#define IDM_CAPTURE_REGION     40005
+#define IDM_TOGGLE_OSD         40006
+#define IDM_TOGGLE_SHUTTER     40007
+#define IDM_TOGGLE_AUTOCOPY    40008
+#define IDM_TOGGLE_STARTUP     40009
+#define IDM_OPEN_INI           40010
+#define IDM_OPEN_FOLDER        40011
+#define IDM_ABOUT              40012
+#define IDM_EXIT               40013

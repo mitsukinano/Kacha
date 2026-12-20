@@ -1269,7 +1269,7 @@ void SettingsWindow::draw_page_about(ID2D1SolidColorBrush* brush, float x, float
     }
     if (tfSmall_) {
         brush->SetColor(ui::kTextMuted);
-        rt_->DrawTextW(L"github.com/mitsukinano/kacha", 28, tfSmall_,
+        rt_->DrawTextW(L"github.com/mitsukinano/Kacha", 28, tfSmall_,
                        D2D1::RectF(avX + avSize + 12.0f, avY + 20.0f, x + w - 210.0f, avY + 38.0f), brush);
     }
 
@@ -1442,7 +1442,7 @@ void SettingsWindow::handle_click(const HitZone& hit) {
         ShellExecuteW(hwnd_, L"open", L"https://github.com/mitsukinano", nullptr, nullptr, SW_SHOWNORMAL);
         return;
     case HitId::BtnOpenRepo:
-        ShellExecuteW(hwnd_, L"open", L"https://github.com/mitsukinano/kacha", nullptr, nullptr, SW_SHOWNORMAL);
+        ShellExecuteW(hwnd_, L"open", L"https://github.com/mitsukinano/Kacha", nullptr, nullptr, SW_SHOWNORMAL);
         return;
 
     default:

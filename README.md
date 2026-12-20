@@ -13,7 +13,11 @@
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011%20(x64)-0078D6?style=for-the-badge&logo=windows11&logoColor=white)](#requirements)
 [![Language](https://img.shields.io/badge/C%2B%2B-20-00599C?style=for-the-badge&logo=cplusplus&logoColor=white)](#build-from-source)
 [![Compiler](https://img.shields.io/badge/Built%20with-Zig%200.17-F7A41D?style=for-the-badge&logo=zig&logoColor=white)](https://ziglang.org/)
-[![Repo](https://img.shields.io/badge/GitHub-mitsukinano%2Fkacha-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mitsukinano/kacha)
+[![Repo](https://img.shields.io/badge/GitHub-mitsukinano%2FKacha-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mitsukinano/Kacha)
+
+<br/>
+
+<img src="assets/preview.png" width="380" alt="Kacha Quick Panel" />
 
 </div>
 
@@ -207,4 +211,4 @@ Outputs a single standalone executable `Kacha.exe` in the repository root with e
 
 ## Author
 
-Made by **[@mitsukinano](https://github.com/mitsukinano)** · [github.com/mitsukinano/kacha](https://github.com/mitsukinano/kacha)
+Made by **[@mitsukinano](https://github.com/mitsukinano)** · [github.com/mitsukinano/Kacha](https://github.com/mitsukinano/Kacha)

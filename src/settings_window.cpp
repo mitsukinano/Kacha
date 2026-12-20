@@ -18,6 +18,7 @@
 #include <cstdio>
 
 #include "audio.h"
+#include "lucide_d2d.h"
 #include "resource_ids.h"
 #include "ui_common.h"
 
@@ -188,6 +189,10 @@ bool SettingsWindow::open(HINSTANCE hInstance, HWND ownerHwnd, const Config& cfg
     wc.cbSize = sizeof(wc);
     wc.lpfnWndProc = wnd_proc;
     wc.hInstance = hInstance_;
+    wc.hIcon = LoadIconW(hInstance_, MAKEINTRESOURCEW(IDI_KACHA_ICON));
+    wc.hIconSm = static_cast<HICON>(LoadImageW(
+        hInstance_, MAKEINTRESOURCEW(IDI_KACHA_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     wc.hbrBackground = CreateSolidBrush(ui::kBgWindowRef);
     wc.lpszClassName = kSettingsWindowClass;
@@ -244,7 +249,7 @@ void SettingsWindow::ensure_alias_inputs() {
 
     const float px = kSidebarW + kPadX;
     const float py = kTitlebarH + kHeaderH + 16.0f;
-    const float inputY = py + 34.0f;
+    const float inputY = py + 50.0f;
 
     editExe_ = CreateWindowExW(
         0, L"EDIT", L"",
@@ -487,93 +492,38 @@ void SettingsWindow::draw_k_monogram(ID2D1SolidColorBrush* brush, float x, float
 
 void SettingsWindow::draw_nav_icon(ID2D1SolidColorBrush* brush, int tabIndex, float cx, float cy, bool active) {
     brush->SetColor(active ? ui::kTextPrimary : ui::kTextMuted);
-    constexpr float s = 1.35f;
+    constexpr float iconSize = 15.0f;
+    constexpr float strokeW = 2.0f;
 
     switch (tabIndex) {
-    case 0: { // General (sliders)
-        rt_->DrawLine(D2D1::Point2F(cx - 5.5f, cy - 3.5f), D2D1::Point2F(cx + 5.5f, cy - 3.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 5.5f, cy + 0.5f), D2D1::Point2F(cx + 5.5f, cy + 0.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 5.5f, cy + 4.5f), D2D1::Point2F(cx + 5.5f, cy + 4.5f), brush, s);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - 2.0f, cy - 3.5f), 1.6f, 1.6f), brush);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + 2.5f, cy + 0.5f), 1.6f, 1.6f), brush);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - 1.0f, cy + 4.5f), 1.6f, 1.6f), brush);
+    case 0:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kSlidersHorizontal, static_cast<int>(sizeof(lucide::kSlidersHorizontal) / sizeof(lucide::kSlidersHorizontal[0])));
         break;
-    }
-    case 1: { // Hotkeys (keyboard)
-        rt_->DrawRoundedRectangle(
-            D2D1::RoundedRect(D2D1::RectF(cx - 6.0f, cy - 4.0f, cx + 6.0f, cy + 4.0f), 1.5f, 1.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 3.5f, cy - 1.5f), D2D1::Point2F(cx - 2.0f, cy - 1.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 0.5f, cy - 1.5f), D2D1::Point2F(cx + 1.0f, cy - 1.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx + 2.5f, cy - 1.5f), D2D1::Point2F(cx + 4.0f, cy - 1.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 3.0f, cy + 1.8f), D2D1::Point2F(cx + 3.0f, cy + 1.8f), brush, s);
+    case 1:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kKeyboard, static_cast<int>(sizeof(lucide::kKeyboard) / sizeof(lucide::kKeyboard[0])));
         break;
-    }
-    case 2: { // Storage (hard-drive)
-        rt_->DrawRoundedRectangle(
-            D2D1::RoundedRect(D2D1::RectF(cx - 5.5f, cy - 4.5f, cx + 5.5f, cy + 4.5f), 1.5f, 1.5f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 5.5f, cy + 0.5f), D2D1::Point2F(cx + 5.5f, cy + 0.5f), brush, s);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx - 2.8f, cy + 2.5f), 0.9f, 0.9f), brush);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + 0.0f, cy + 2.5f), 0.9f, 0.9f), brush);
+    case 2:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kHardDrive, static_cast<int>(sizeof(lucide::kHardDrive) / sizeof(lucide::kHardDrive[0])));
         break;
-    }
-    case 3: { // OSD Toast (Lucide-style notification bell)
-        ID2D1PathGeometry* geo = nullptr;
-        if (d2dFactory_ && SUCCEEDED(d2dFactory_->CreatePathGeometry(&geo)) && geo) {
-            ID2D1GeometrySink* sink = nullptr;
-            if (SUCCEEDED(geo->Open(&sink)) && sink) {
-                sink->BeginFigure(D2D1::Point2F(cx - 5.2f, cy + 2.6f), D2D1_FIGURE_BEGIN_HOLLOW);
-                sink->AddBezier(D2D1::BezierSegment(
-                    D2D1::Point2F(cx - 3.8f, cy + 1.4f),
-                    D2D1::Point2F(cx - 3.8f, cy - 0.6f),
-                    D2D1::Point2F(cx - 3.6f, cy - 2.0f)));
-                sink->AddBezier(D2D1::BezierSegment(
-                    D2D1::Point2F(cx - 3.4f, cy - 4.5f),
-                    D2D1::Point2F(cx - 1.9f, cy - 5.5f),
-                    D2D1::Point2F(cx, cy - 5.5f)));
-                sink->AddBezier(D2D1::BezierSegment(
-                    D2D1::Point2F(cx + 1.9f, cy - 5.5f),
-                    D2D1::Point2F(cx + 3.4f, cy - 4.5f),
-                    D2D1::Point2F(cx + 3.6f, cy - 2.0f)));
-                sink->AddBezier(D2D1::BezierSegment(
-                    D2D1::Point2F(cx + 3.8f, cy - 0.6f),
-                    D2D1::Point2F(cx + 3.8f, cy + 1.4f),
-                    D2D1::Point2F(cx + 5.2f, cy + 2.6f)));
-                sink->AddLine(D2D1::Point2F(cx - 5.2f, cy + 2.6f));
-                sink->EndFigure(D2D1_FIGURE_END_OPEN);
-                sink->Close();
-                ui::safe_release(sink);
-            }
-            rt_->DrawGeometry(geo, brush, s);
-            ui::safe_release(geo);
-        }
-        // Clapper dot below bell rim
-        rt_->DrawLine(D2D1::Point2F(cx - 1.4f, cy + 4.8f), D2D1::Point2F(cx + 1.4f, cy + 4.8f), brush, s);
+    case 3:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kBell, static_cast<int>(sizeof(lucide::kBell) / sizeof(lucide::kBell[0])));
         break;
-    }
-    case 4: { // Audio (volume)
-        rt_->DrawRectangle(D2D1::RectF(cx - 5.5f, cy - 2.0f, cx - 2.5f, cy + 2.0f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 2.5f, cy - 2.0f), D2D1::Point2F(cx + 1.0f, cy - 5.0f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 2.5f, cy + 2.0f), D2D1::Point2F(cx + 1.0f, cy + 5.0f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx + 1.0f, cy - 5.0f), D2D1::Point2F(cx + 1.0f, cy + 5.0f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx + 3.5f, cy - 2.2f), D2D1::Point2F(cx + 3.5f, cy + 2.2f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx + 5.6f, cy - 3.8f), D2D1::Point2F(cx + 5.6f, cy + 3.8f), brush, s);
+    case 4:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kVolume2, static_cast<int>(sizeof(lucide::kVolume2) / sizeof(lucide::kVolume2[0])));
         break;
-    }
-    case 5: { // Process Aliases (gamepad-like tag)
-        rt_->DrawRoundedRectangle(
-            D2D1::RoundedRect(D2D1::RectF(cx - 6.0f, cy - 3.6f, cx + 6.0f, cy + 3.6f), 3.0f, 3.0f), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 3.6f, cy), D2D1::Point2F(cx - 1.2f, cy), brush, s);
-        rt_->DrawLine(D2D1::Point2F(cx - 2.4f, cy - 1.2f), D2D1::Point2F(cx - 2.4f, cy + 1.2f), brush, s);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + 2.2f, cy - 0.9f), 0.85f, 0.85f), brush);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx + 3.6f, cy + 0.9f), 0.85f, 0.85f), brush);
+    case 5:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kGamepad2, static_cast<int>(sizeof(lucide::kGamepad2) / sizeof(lucide::kGamepad2[0])));
         break;
-    }
-    case 6: { // About (info circle)
-        rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), 5.6f, 5.6f), brush, s);
-        rt_->FillEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy - 2.6f), 0.9f, 0.9f), brush);
-        rt_->DrawLine(D2D1::Point2F(cx, cy - 0.6f), D2D1::Point2F(cx, cy + 3.1f), brush, s);
+    case 6:
+        lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, iconSize, strokeW,
+                           lucide::kInfo, static_cast<int>(sizeof(lucide::kInfo) / sizeof(lucide::kInfo[0])));
         break;
-    }
     default:
         break;
     }
@@ -1147,11 +1097,20 @@ void SettingsWindow::draw_page_audio(ID2D1SolidColorBrush* brush, float x, float
 }
 
 void SettingsWindow::draw_page_aliases(ID2D1SolidColorBrush* brush, float x, float y, float w) {
-    draw_card(brush, D2D1::RectF(x, y, x + w, y + 80.0f), L"ADD PROCESS ALIAS");
+    draw_card(brush, D2D1::RectF(x, y, x + w, y + 98.0f), L"ADD PROCESS ALIAS");
+
+    // Short field labels above each input box
+    if (tfSmall_) {
+        brush->SetColor(ui::kTextMuted);
+        rt_->DrawTextW(L"Process (.exe)", 14, tfSmall_,
+                       D2D1::RectF(x + 14.0f, y + 30.0f, x + 204.0f, y + 47.0f), brush);
+        rt_->DrawTextW(L"Display / Folder Name", 21, tfSmall_,
+                       D2D1::RectF(x + 210.0f, y + 30.0f, x + 418.0f, y + 47.0f), brush);
+    }
 
     // Dark rounded frames around the two native EDIT child boxes
-    const D2D1_RECT_F exeFrame = D2D1::RectF(x + 14.0f, y + 34.0f, x + 204.0f, y + 64.0f);
-    const D2D1_RECT_F nameFrame = D2D1::RectF(x + 210.0f, y + 34.0f, x + 418.0f, y + 64.0f);
+    const D2D1_RECT_F exeFrame = D2D1::RectF(x + 14.0f, y + 50.0f, x + 204.0f, y + 80.0f);
+    const D2D1_RECT_F nameFrame = D2D1::RectF(x + 210.0f, y + 50.0f, x + 418.0f, y + 80.0f);
     brush->SetColor(ui::kBgCanvas);
     rt_->FillRoundedRectangle(D2D1::RoundedRect(exeFrame, 6.0f, 6.0f), brush);
     rt_->FillRoundedRectangle(D2D1::RoundedRect(nameFrame, 6.0f, 6.0f), brush);
@@ -1159,11 +1118,11 @@ void SettingsWindow::draw_page_aliases(ID2D1SolidColorBrush* brush, float x, flo
     rt_->DrawRoundedRectangle(D2D1::RoundedRect(exeFrame, 6.0f, 6.0f), brush, 1.0f);
     rt_->DrawRoundedRectangle(D2D1::RoundedRect(nameFrame, 6.0f, 6.0f), brush, 1.0f);
 
-    draw_button(brush, D2D1::RectF(x + 426.0f, y + 34.0f, x + w - 14.0f, y + 64.0f),
+    draw_button(brush, D2D1::RectF(x + 426.0f, y + 50.0f, x + w - 14.0f, y + 80.0f),
                 L"Add Alias", HitId::BtnAddAlias, true);
 
-    const float listY = y + 96.0f;
-    const float listH = 312.0f;
+    const float listY = y + 114.0f;
+    const float listH = 294.0f;
     draw_card(brush, D2D1::RectF(x, listY, x + w, listY + listH), L"SAVED ALIASES");
 
     if (cfg_.gameAliases.empty()) {
@@ -1177,19 +1136,29 @@ void SettingsWindow::draw_page_aliases(ID2D1SolidColorBrush* brush, float x, flo
     }
 
     float ry = listY + 32.0f;
-    const int maxRows = 7;
+    const int maxRows = 6;
     const int count = (std::min)(static_cast<int>(cfg_.gameAliases.size()), maxRows);
     for (int i = 0; i < count; ++i) {
         const auto& a = cfg_.gameAliases[static_cast<size_t>(i)];
+        const std::wstring exeDisp = truncate_middle(a.exeName, 29);
+        const std::wstring nameDisp = truncate_middle(a.friendlyName, 26);
+
         if (tfMono_) {
             brush->SetColor(ui::kTextSecondary);
-            rt_->DrawTextW(a.exeName.c_str(), static_cast<UINT32>(a.exeName.size()), tfMono_,
-                           D2D1::RectF(x + 14.0f, ry, x + 210.0f, ry + 32.0f), brush);
+            rt_->DrawTextW(exeDisp.c_str(), static_cast<UINT32>(exeDisp.size()), tfMono_,
+                           D2D1::RectF(x + 14.0f, ry, x + 216.0f, ry + 32.0f), brush,
+                           D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
+        if (tfSmall_) {
+            brush->SetColor(ui::kTextMuted);
+            rt_->DrawTextW(L"->", 2, tfSmall_,
+                           D2D1::RectF(x + 218.0f, ry, x + 236.0f, ry + 32.0f), brush);
         }
         if (tfLabel_) {
             brush->SetColor(ui::kTextPrimary);
-            rt_->DrawTextW(a.friendlyName.c_str(), static_cast<UINT32>(a.friendlyName.size()), tfLabel_,
-                           D2D1::RectF(x + 218.0f, ry, x + w - 92.0f, ry + 32.0f), brush);
+            rt_->DrawTextW(nameDisp.c_str(), static_cast<UINT32>(nameDisp.size()), tfLabel_,
+                           D2D1::RectF(x + 238.0f, ry, x + w - 92.0f, ry + 32.0f), brush,
+                           D2D1_DRAW_TEXT_OPTIONS_CLIP);
         }
         draw_button(brush, D2D1::RectF(x + w - 82.0f, ry + 4.0f, x + w - 14.0f, ry + 28.0f),
                     L"Remove", HitId::BtnRemoveAlias, false, true, i);

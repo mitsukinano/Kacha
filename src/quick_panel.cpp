@@ -1,4 +1,5 @@
 #include "quick_panel.h"
+#include "lucide_d2d.h"
 
 #include <windowsx.h>
 
@@ -708,17 +709,50 @@ void QuickPanel::render() {
 }
 
 void QuickPanel::draw_header(ID2D1SolidColorBrush* brush) {
-    // Monochrome K brand tile
+    // Colored K monogram brand tile (March 7th gradient #F4A7C1 -> #7DD3FC)
     const D2D1_ROUNDED_RECT brandTile = D2D1::RoundedRect(
         D2D1::RectF(kBrandX, kBrandY, kBrandX + kBrandSize, kBrandY + kBrandSize), 6.0f, 6.0f);
-    brush->SetColor(ui::kBgSurface);
+    brush->SetColor(ui::kBgCanvas);
     rt_->FillRoundedRectangle(brandTile, brush);
     brush->SetColor(ui::kBorderDefault);
     rt_->DrawRoundedRectangle(brandTile, brush, 1.0f);
 
-    if (tfBrand_) {
+    {
+        const float pad = kBrandSize * 0.24f;
+        const float lx = kBrandX + pad;
+        const float ly = kBrandY + pad;
+        const float ls = kBrandSize - pad * 2.0f;
+        const float stemW = ls * 0.22f;
         brush->SetColor(ui::kTextPrimary);
-        rt_->DrawTextW(L"K", 1, tfBrand_, brandTile.rect, brush);
+        rt_->FillRoundedRectangle(
+            D2D1::RoundedRect(D2D1::RectF(lx, ly, lx + stemW, ly + ls), 0.9f, 0.9f), brush);
+
+        const float midX = lx + stemW + ls * 0.14f;
+        const float midY = ly + ls * 0.5f;
+        const float armStroke = ls * 0.19f;
+        D2D1_GRADIENT_STOP stops[2]{
+            { 0.0f, ui::kAccentPink },
+            { 1.0f, ui::kAccentBlue },
+        };
+        ID2D1GradientStopCollection* stopCol = nullptr;
+        ID2D1LinearGradientBrush* gradBrush = nullptr;
+        if (SUCCEEDED(rt_->CreateGradientStopCollection(stops, 2, &stopCol)) && stopCol) {
+            rt_->CreateLinearGradientBrush(
+                D2D1::LinearGradientBrushProperties(
+                    D2D1::Point2F(midX, ly),
+                    D2D1::Point2F(lx + ls, ly + ls)),
+                stopCol, &gradBrush);
+        }
+        if (gradBrush) {
+            rt_->DrawLine(D2D1::Point2F(midX, midY), D2D1::Point2F(lx + ls * 0.88f, ly + ls * 0.08f), gradBrush, armStroke, roundStroke_);
+            rt_->DrawLine(D2D1::Point2F(midX, midY), D2D1::Point2F(lx + ls * 0.88f, ly + ls * 0.92f), gradBrush, armStroke, roundStroke_);
+            ui::safe_release(gradBrush);
+            ui::safe_release(stopCol);
+        } else {
+            ui::safe_release(stopCol);
+            rt_->DrawLine(D2D1::Point2F(midX, midY), D2D1::Point2F(lx + ls * 0.88f, ly + ls * 0.08f), brush, armStroke, roundStroke_);
+            rt_->DrawLine(D2D1::Point2F(midX, midY), D2D1::Point2F(lx + ls * 0.88f, ly + ls * 0.92f), brush, armStroke, roundStroke_);
+        }
     }
 
     // Title
@@ -926,18 +960,8 @@ void QuickPanel::draw_primary_cta(ID2D1SolidColorBrush* brush) {
 }
 
 void QuickPanel::draw_icon_gear(ID2D1SolidColorBrush* brush, float cx, float cy, float r) {
-    // Clean 8-tooth Lucide-style gear outline
-    constexpr float kTwoPi = 6.283185307f;
-    for (int i = 0; i < 8; ++i) {
-        const float ang = static_cast<float>(i) * (kTwoPi / 8.0f);
-        const float x0 = cx + std::cos(ang) * (r * 0.72f);
-        const float y0 = cy + std::sin(ang) * (r * 0.72f);
-        const float x1 = cx + std::cos(ang) * (r * 1.15f);
-        const float y1 = cy + std::sin(ang) * (r * 1.15f);
-        rt_->DrawLine(D2D1::Point2F(x0, y0), D2D1::Point2F(x1, y1), brush, 1.8f, roundStroke_);
-    }
-    rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r * 0.75f, r * 0.75f), brush, 1.4f);
-    rt_->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(cx, cy), r * 0.30f, r * 0.30f), brush, 1.3f);
+    lucide::draw_paths(d2dFactory_, rt_, brush, cx, cy, r * 2.55f, 2.0f,
+                       lucide::kSettings, static_cast<int>(sizeof(lucide::kSettings) / sizeof(lucide::kSettings[0])));
 }
 
 void QuickPanel::draw_icon_window(ID2D1SolidColorBrush* brush, float cx, float cy, float s) {

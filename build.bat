@@ -19,7 +19,24 @@ if errorlevel 1 (
     exit /b 1
 )
 
+echo [Kacha] Compiling installer resources...
+zig rc /fo installer\setup.res installer\setup.rc
+if errorlevel 1 (
+    echo [Kacha] ERROR: installer zig rc failed.
+    popd
+    exit /b 1
+)
+
+echo [Kacha] Building Kacha-Setup.exe...
+zig c++ -target x86_64-windows-gnu -std=c++20 -Wall -Wextra -Wpedantic -O2 -s -Wl,--subsystem,windows -fno-exceptions -fno-rtti -DUNICODE -D_UNICODE -DWIN32_LEAN_AND_MEAN -DNOMINMAX installer\setup.cpp installer\setup.res -luser32 -lshell32 -lole32 -luuid -lkernel32 -o Kacha-Setup.exe
+if errorlevel 1 (
+    echo [Kacha] ERROR: installer build failed.
+    popd
+    exit /b 1
+)
+
 for %%F in (Kacha.exe) do set "BIN_SIZE=%%~zF"
-echo [Kacha] Built standalone native Kacha.exe (!BIN_SIZE! bytes)
+for %%F in (Kacha-Setup.exe) do set "SETUP_SIZE=%%~zF"
+echo [Kacha] Built Kacha.exe (!BIN_SIZE! bytes) + Kacha-Setup.exe (!SETUP_SIZE! bytes)
 popd
 exit /b 0

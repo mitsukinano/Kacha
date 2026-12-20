@@ -124,11 +124,6 @@ HICON create_tray_icon(bool lightTaskbar) {
     };
 
     const float s = static_cast<float>(size);
-    const float pad = s * 0.12f;
-    const float arm = s * 0.25f;
-    const float stroke = (std::max)(1.5f, s * 0.125f);
-    const float halfStroke = stroke * 0.5f;
-
     auto draw_rect_aa = [&](float x0, float y0, float x1, float y1) {
         const int ix0 = (std::max)(0, static_cast<int>(std::floor(x0 - 1.0f)));
         const int iy0 = (std::max)(0, static_cast<int>(std::floor(y0 - 1.0f)));
@@ -147,40 +142,41 @@ HICON create_tray_icon(bool lightTaskbar) {
         }
     };
 
-    // Four corner viewfinder brackets (camera frame).
-    const float l = pad;
-    const float t = pad;
-    const float r = s - pad;
-    const float b = s - pad;
-
-    // Top-left
-    draw_rect_aa(l, t, l + arm, t + stroke);
-    draw_rect_aa(l, t, l + stroke, t + arm);
-    // Top-right
-    draw_rect_aa(r - arm, t, r, t + stroke);
-    draw_rect_aa(r - stroke, t, r, t + arm);
-    // Bottom-left
-    draw_rect_aa(l, b - stroke, l + arm, b);
-    draw_rect_aa(l, b - arm, l + stroke, b);
-    // Bottom-right
-    draw_rect_aa(r - arm, b - stroke, r, b);
-    draw_rect_aa(r - stroke, b - arm, r, b);
-
-    // Center lens / shutter dot.
-    const float cx = s * 0.5f;
-    const float cy = s * 0.5f;
-    const float dotR = (std::max)(2.0f, s * 0.165f + halfStroke * 0.25f);
-    for (int y = 0; y < size; ++y) {
-        for (int x = 0; x < size; ++x) {
-            const float dx = (static_cast<float>(x) + 0.5f) - cx;
-            const float dy = (static_cast<float>(y) + 0.5f) - cy;
-            const float dist = std::sqrt(dx * dx + dy * dy);
-            const float cov = (dotR + 0.5f) - dist;
-            if (cov > 0.0f) {
-                blend_pixel(x, y, (std::min)(1.0f, cov));
+    auto draw_capsule_aa = [&](float x0, float y0, float x1, float y1, float halfW) {
+        const float dx = x1 - x0;
+        const float dy = y1 - y0;
+        const float lenSq = dx * dx + dy * dy;
+        for (int y = 0; y < size; ++y) {
+            const float py = static_cast<float>(y) + 0.5f;
+            for (int x = 0; x < size; ++x) {
+                const float px = static_cast<float>(x) + 0.5f;
+                float t = 0.0f;
+                if (lenSq > 0.0001f) {
+                    t = std::clamp(((px - x0) * dx + (py - y0) * dy) / lenSq, 0.0f, 1.0f);
+                }
+                const float cx = x0 + t * dx;
+                const float cy = y0 + t * dy;
+                const float dist = std::sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+                const float cov = (halfW + 0.6f) - dist;
+                if (cov > 0.0f) {
+                    blend_pixel(x, y, (std::min)(1.0f, cov));
+                }
             }
         }
-    }
+    };
+
+    // Crisp monochrome K monogram (white on dark taskbar, dark on light taskbar).
+    const float stemX0 = s * 0.20f;
+    const float stemX1 = s * 0.36f;
+    const float stemY0 = s * 0.14f;
+    const float stemY1 = s * 0.86f;
+    draw_rect_aa(stemX0, stemY0, stemX1, stemY1);
+
+    const float midX = s * 0.44f;
+    const float midY = s * 0.50f;
+    const float armHalf = (std::max)(1.0f, s * 0.082f);
+    draw_capsule_aa(midX, midY, s * 0.78f, s * 0.19f, armHalf);
+    draw_capsule_aa(midX, midY, s * 0.78f, s * 0.81f, armHalf);
 
     HBITMAP maskBmp = CreateBitmap(size, size, 1, 1, nullptr);
     ICONINFO ii{};
